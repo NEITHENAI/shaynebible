@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Mrs Monet's Bible"/>
+<title>Mrs Monet's Bible</title>
+<style>
+/* ── FONTS: system stack, no external deps ── */
+:root{
+  --serif: Georgia, 'Times New Roman', serif;
+  --sans: -apple-system, 'Helvetica Neue', sans-serif;
+  --rose:#f4a7b9; --deep:#e07a95; --petal:#fdf0f4; --blush:#fce8ef;
+  --gold:#c9a96e; --dark:#3a1c2a; --mid:#7a3f58; --soft:#b07090;
+  --card:rgba(255,255,255,0.9); --border:rgba(244,167,185,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--petal)}
+body{
+  font-family:var(--sans);color:var(--dark);
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:
+    radial-gradient(ellipse at 12% 12%, rgba(244,167,185,.4) 0%, transparent 55%),
+    radial-gradient(ellipse at 88% 88%, rgba(224,122,149,.25) 0%, transparent 50%),
+    #fdf0f4;
+}
+
+/* ── NAV ── */
+.topnav{
+  position:fixed;top:0;left:0;right:0;z-index:999;
+  background:rgba(253,240,244,.94);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding-top:env(safe-area-inset-top, 0px);
+}
+.navrow{display:flex;align-items:center;justify-content:space-between;padding:11px 16px 11px}
+.logo{font-family:var(--serif);font-size:1.1rem;font-weight:bold;color:var(--mid)}
+.logo b{color:var(--gold);font-weight:bold}
+.tabs{display:flex;gap:3px}
+.tab{
+  background:none;border:none;
+  font-family:var(--sans);font-size:.65rem;font-weight:700;
+  letter-spacing:.07em;text-transform:uppercase;
+  color:var(--soft);padding:7px 11px;border-radius:18px;
+  cursor:pointer;-webkit-appearance:none;
+  transition:background .2s,color .2s;
+}
+.tab.on{background:var(--deep);color:#fff}
+
+/* ── PAGES ── */
+.pg{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  overflow-y:scroll;-webkit-overflow-scrolling:touch;
+  display:none;
+  padding-top:calc(env(safe-area-inset-top,0px) + 56px);
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 70px);
+}
+.pg.on{display:block}
+.wrap{max-width:520px;margin:0 auto;padding:0 15px}
+
+/* ── BOTTOM NAV ── */
+.botnav{
+  position:fixed;bottom:0;left:0;right:0;z-index:999;
+  background:rgba(253,240,244,.95);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  display:flex;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.bn{
+  flex:1;background:none;border:none;
+  display:flex;flex-direction:column;align-items:center;
+  padding:9px 0;cursor:pointer;-webkit-appearance:none;
+}
+.bn .ico{font-size:1.25rem;line-height:1}
+.bn .lbl{font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);font-weight:700;margin-top:2px}
+.bn.on .lbl{color:var(--deep)}
+
+/* ── SHARED ── */
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:20px 18px;margin-bottom:14px;
+  box-shadow:0 3px 20px rgba(224,122,149,.08);
+  position:relative;overflow:hidden;
+}
+.clabel{
+  font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:10px;font-family:var(--sans);font-weight:700;
+}
+
+/* ── HOME ── */
+.greet{text-align:center;padding:22px 0 14px}
+.greet .sub{font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;font-weight:700}
+.greet h1{font-family:var(--serif);font-size:2.5rem;font-weight:normal;color:var(--mid);line-height:1.15}
+.greet h1 i{color:var(--deep);font-style:italic}
+.greet .dt{font-size:.74rem;color:var(--soft);margin-top:7px}
+
+.qmark{
+  font-family:var(--serif);font-size:8rem;line-height:.8;
+  color:rgba(244,167,185,.18);position:absolute;top:-6px;left:5px;pointer-events:none;
+}
+.vtxt{font-family:var(--serif);font-size:1.28rem;line-height:1.68;color:var(--dark);font-style:italic;position:relative;z-index:1;margin-bottom:9px}
+.vref{font-size:.78rem;font-weight:700;color:var(--deep);letter-spacing:.03em}
+.devot{margin-top:13px;padding-top:13px;border-top:1px solid rgba(244,167,185,.3);font-size:.85rem;line-height:1.72;color:var(--mid)}
+
+/* ── STREAK MINI ── */
+.smini{
+  background:linear-gradient(135deg,#2a1020,#6b2d48);
+  border-radius:20px;padding:18px 18px;margin-bottom:14px;
+  box-shadow:0 6px 28px rgba(58,28,42,.28);cursor:pointer;
+}
+.smini-row{display:flex;align-items:center;gap:13px}
+.sflame{font-size:2.8rem;line-height:1;animation:fp 2s ease-in-out infinite}
+@keyframes fp{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.1) rotate(2deg)}}
+.snum{font-family:var(--serif);font-size:2.8rem;font-weight:bold;color:#fff;line-height:1}
+.smeta .slbl{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:700}
+.smeta .smsg{font-size:.8rem;color:rgba(255,255,255,.7);margin-top:3px;line-height:1.35}
+.sdots{display:flex;gap:5px;margin-top:12px;flex-wrap:wrap}
+.dot{width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;flex-shrink:0}
+.dot.done{background:var(--rose);color:#fff}
+.dot.today{background:var(--gold);color:#fff;animation:fp 1.8s ease-in-out infinite}
+.dot.miss{background:rgba(255,255,255,.08);color:rgba(255,255,255,.2)}
+
+/* ── BIRTHDAY ── */
+.bcard{border-radius:20px;padding:18px;margin-bottom:14px;cursor:pointer}
+.bcard:active{transform:scale(.97)}
+.blocked{background:linear-gradient(135deg,#2a1020,#7a3f58);box-shadow:0 6px 28px rgba(42,16,32,.32)}
+.bunlocked{background:linear-gradient(135deg,#e07a95,#f4a7b9,#c9a96e);box-shadow:0 10px 50px rgba(224,122,149,.6);animation:glw 2.5s ease-in-out infinite alternate}
+@keyframes glw{from{box-shadow:0 8px 35px rgba(224,122,149,.45)}to{box-shadow:0 14px 65px rgba(224,122,149,.85)}}
+.beye{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px;font-weight:700}
+.blocked .beye{color:var(--rose)}.bunlocked .beye{color:rgba(255,255,255,.85)}
+.bttl{font-family:var(--serif);font-size:1.6rem;color:#fff;line-height:1.2}
+.cdrow{display:flex;gap:8px;margin-top:13px}
+.cdbox{background:rgba(255,255,255,.1);border-radius:11px;padding:9px 0;text-align:center;flex:1;border:1px solid rgba(255,255,255,.08)}
+.cdn{font-family:var(--serif);font-size:1.9rem;font-weight:bold;color:#fff;line-height:1}
+.cdl{font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-top:2px;font-weight:700}
+.bsub{margin-top:10px;font-size:.73rem;color:rgba(255,255,255,.35);display:flex;align-items:center;gap:4px}
+.bmsg{font-family:var(--serif);font-size:1.06rem;line-height:1.9;color:#fff;white-space:pre-line;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.25);display:none}
+.bunlocked .bmsg{display:block}
+
+/* ── BIBLE ── */
+.bhdr{text-align:center;padding:18px 0 12px}
+.bhdr h2{font-family:var(--serif);font-size:1.85rem;color:var(--mid)}
+.bhdr p{font-size:.76rem;color:var(--soft);margin-top:3px}
+
+.bksel{
+  width:100%;background:var(--card);
+  border:1.5px solid var(--border);border-radius:13px;
+  padding:12px 40px 12px 15px;
+  font-family:var(--sans);font-size:.92rem;color:var(--dark);
+  -webkit-appearance:none;appearance:none;outline:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='8'%3E%3Cpath d='M1 1l5.5 5.5L12 1' stroke='%23b07090' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;
+  margin-bottom:11px;box-shadow:0 2px 10px rgba(224,122,149,.06);
+}
+.chnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chbtn{
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:9px;padding:6px 13px;font-size:.76rem;
+  cursor:pointer;color:var(--mid);font-family:var(--sans);font-weight:600;
+  -webkit-appearance:none;transition:all .15s;
+}
+.chbtn.on,.chbtn:active{background:var(--deep);color:#fff;border-color:var(--deep)}
+
+.vcard{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:15px;padding:14px 16px;margin-bottom:9px;
+  box-shadow:0 1px 10px rgba(224,122,149,.05);
+}
+.vtag{font-size:.64rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.vnum{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:21px;height:21px;border-radius:50%;
+  background:linear-gradient(135deg,var(--rose),var(--deep));
+  color:#fff;font-size:.6rem;font-weight:700;
+  float:left;margin:.2em .65em 0 0;flex-shrink:0;
+}
+.vt{font-family:var(--serif);font-size:1.06rem;line-height:1.68;color:var(--dark);overflow:hidden}
+
+.loading{text-align:center;padding:44px 20px;color:var(--soft)}
+.loading .spin{font-size:2rem;animation:spin 1.5s linear infinite;display:inline-block;margin-bottom:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading p{font-family:var(--serif);font-style:italic;font-size:1rem}
+.empty{text-align:center;padding:40px 20px;font-family:var(--serif);font-style:italic;color:var(--soft);font-size:1rem;line-height:1.65}
+.errbox{background:rgba(255,220,220,.15);border:1px solid rgba(224,122,149,.3);border-radius:14px;padding:18px;text-align:center;font-size:.86rem;color:var(--mid);line-height:1.6}
+.rtybtn{margin-top:12px;background:var(--deep);color:#fff;border:none;border-radius:10px;padding:9px 22px;font-family:var(--sans);font-size:.83rem;font-weight:700;cursor:pointer;-webkit-appearance:none}
+
+/* ── STREAK PAGE ── */
+.spcard{background:linear-gradient(135deg,#2a1020,#6b2d48);border-radius:20px;padding:22px 18px;margin-bottom:14px;box-shadow:0 8px 32px rgba(42,16,32,.3)}
+.sbign{font-family:var(--serif);font-size:5rem;font-weight:bold;color:#fff;line-height:1;text-align:center}
+.sbigl{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.45);text-align:center;margin-top:3px;font-weight:700}
+.sbigm{font-family:var(--serif);font-style:italic;font-size:1rem;color:rgba(255,255,255,.72);text-align:center;margin-top:9px}
+.dgrid{display:flex;gap:5px;flex-wrap:wrap;margin-top:18px}
+.bwrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding-top:4px}
+.badge{display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 10px;border-radius:13px;min-width:68px}
+.badge.on{background:rgba(201,169,110,.12);border:1px solid rgba(201,169,110,.28)}
+.badge.off{background:rgba(244,167,185,.05);border:1px solid rgba(244,167,185,.1);opacity:.35}
+.bico{font-size:1.9rem}
+.blbl{font-size:.6rem;color:var(--gold);font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:center}
+
+/* ── CONFETTI ── */
+@keyframes cf{0%{transform:translateY(-10px) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(800deg);opacity:0}}
+.cp{position:fixed;top:-10px;z-index:9999;pointer-events:none;animation:cf linear forwards;border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="navrow">
+    <div class="logo">Mrs <b>Monet's</b> Bible</div>
+    <div class="tabs">
+      <button class="tab on" id="t0" onclick="go(0)">Home</button>
+      <button class="tab"    id="t1" onclick="go(1)">Bible</button>
+      <button class="tab"    id="t2" onclick="go(2)">Streak</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="pg on" id="p0">
+ <div class="wrap">
+  <div class="greet">
+    <div class="sub">Good day, beautiful 🌷</div>
+    <h1>Hey <i>Shayne</i> 🌸</h1>
+    <div class="dt" id="dt"></div>
+  </div>
+
+  <!-- Daily verse -->
+  <div class="card">
+    <div class="qmark">&ldquo;</div>
+    <div class="clabel">🌷 Today's Verse</div>
+    <div class="vtxt" id="dvtxt"></div>
+    <div class="vref" id="dvref"></div>
+    <div class="devot" id="dvnote"></div>
+  </div>
+
+  <!-- Streak mini -->
+  <div class="smini" onclick="go(2)">
+    <div class="smini-row">
+      <div class="sflame">🔥</div>
+      <div class="smeta">
+        <div class="slbl">Day Streak with God</div>
+        <div class="snum" id="hsn">0</div>
+        <div class="smsg" id="hsm"></div>
+      </div>
+    </div>
+    <div class="sdots" id="hd"></div>
+  </div>
+
+  <!-- Birthday -->
+  <div class="bcard blocked" id="bc" onclick="btap()">
+    <div class="beye" id="beye">🔒 A Secret Is Waiting…</div>
+    <div class="bttl" id="bttl">Shayne's Birthday Message</div>
+    <div class="cdrow" id="cdr">
+      <div class="cdbox"><div class="cdn" id="cdd">--</div><div class="cdl">Days</div></div>
+      <div class="cdbox"><div class="cdn" id="cdh">--</div><div class="cdl">Hrs</div></div>
+      <div class="cdbox"><div class="cdn" id="cdm">--</div><div class="cdl">Min</div></div>
+      <div class="cdbox"><div class="cdn" id="cds">--</div><div class="cdl">Sec</div></div>
+    </div>
+    <div class="bsub" id="bsub">🔒 Unlocks on 31st March — something very special awaits you…</div>
+    <div class="bmsg" id="bmsg"></div>
+  </div>
+ </div>
+</div>
+
+<!-- BIBLE -->
+<div class="pg" id="p1">
+ <div class="wrap">
+  <div class="bhdr">
+    <h2>The Holy Bible 📖</h2>
+    <p>King James Version · All 66 Books · Every Verse</p>
+  </div>
+  <select class="bksel" id="bksel" onchange="onBook()">
+    <option value="">— Choose a book —</option>
+    <optgroup label="OLD TESTAMENT">
+    <option>Genesis</option><option>Exodus</option><option>Leviticus</option>
+    <option>Numbers</option><option>Deuteronomy</option><option>Joshua</option>
+    <option>Judges</option><option>Ruth</option><option>1 Samuel</option>
+    <option>2 Samuel</option><option>1 Kings</option><option>2 Kings</option>
+    <option>1 Chronicles</option><option>2 Chronicles</option><option>Ezra</option>
+    <option>Nehemiah</option><option>Esther</option><option>Job</option>
+    <option>Psalms</option><option>Proverbs</option><option>Ecclesiastes</option>
+    <option>Song of Solomon</option><option>Isaiah</option><option>Jeremiah</option>
+    <option>Lamentations</option><option>Ezekiel</option><option>Daniel</option>
+    <option>Hosea</option><option>Joel</option><option>Amos</option>
+    <option>Obadiah</option><option>Jonah</option><option>Micah</option>
+    <option>Nahum</option><option>Habakkuk</option><option>Zephaniah</option>
+    <option>Haggai</option><option>Zechariah</option><option>Malachi</option>
+    </optgroup>
+    <optgroup label="NEW TESTAMENT">
+    <option>Matthew</option><option>Mark</option><option>Luke</option>
+    <option>John</option><option>Acts</option><option>Romans</option>
+    <option>1 Corinthians</option><option>2 Corinthians</option><option>Galatians</option>
+    <option>Ephesians</option><option>Philippians</option><option>Colossians</option>
+    <option>1 Thessalonians</option><option>2 Thessalonians</option><option>1 Timothy</option>
+    <option>2 Timothy</option><option>Titus</option><option>Philemon</option>
+    <option>Hebrews</option><option>James</option><option>1 Peter</option>
+    <option>2 Peter</option><option>1 John</option><option>2 John</option>
+    <option>3 John</option><option>Jude</option><option>Revelation</option>
+    </optgroup>
+  </select>
+  <div class="chnav" id="chnav"></div>
+  <div id="vout"><div class="empty">Select a book to begin reading 🌸<br/><br/><i>"Thy word is a lamp unto my feet,<br/>and a light unto my path."<br/>— Psalm 119:105</i></div></div>
+ </div>
+</div>
+
+<!-- STREAK -->
+<div class="pg" id="p2">
+ <div class="wrap">
+  <div class="bhdr"><h2>Streak with God 🔥</h2><p>Every day you open the app, He sees your faithfulness</p></div>
+  <div class="spcard">
+    <div class="sbign" id="sbn">0</div>
+    <div class="sbigl">Day Streak</div>
+    <div class="sbigm" id="sbm"></div>
+    <div class="dgrid" id="sd"></div>
+  </div>
+  <div class="card">
+    <div class="clabel">🏆 Milestone Badges</div>
+    <div class="bwrap" id="bw"></div>
+  </div>
+  <div class="card">
+    <div class="clabel">✨ How It Works</div>
+    <div style="font-size:.85rem;line-height:1.75;color:var(--mid)">
+      Open the app every day and your streak grows 🌸<br/><br/>
+      Miss a day and it resets — but just like His mercies, you can always start again.<br/><br/>
+      <i style="font-family:Georgia,serif;color:var(--deep);display:block;margin-top:6px;font-size:.97rem">"They are new every morning: great is thy faithfulness." — Lamentations 3:23</i>
+    </div>
+  </div>
+ </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="botnav">
+  <button class="bn on" id="b0" onclick="go(0)"><span class="ico">🏠</span><span class="lbl">Home</span></button>
+  <button class="bn"    id="b1" onclick="go(1)"><span class="ico">📖</span><span class="lbl">Bible</span></button>
+  <button class="bn"    id="b2" onclick="go(2)"><span class="ico">🔥</span><span class="lbl">Streak</span></button>
+</div>
+
+<!-- ALL JS AFTER DOM - most reliable on iOS Safari -->
+<script>
+// ── DAILY VERSES ─────────────────────────────────────────────
+var DV=[
+  {ref:"Jeremiah 29:11",text:"For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.",note:"God has beautiful plans written specifically for your life, Shayne. Trust His timing today. 🌸"},
+  {ref:"Philippians 4:13",text:"I can do all things through Christ which strengtheneth me.",note:"Whatever you face today, you are not facing it alone. His strength is yours."},
+  {ref:"Psalm 46:5",text:"God is in the midst of her; she shall not be moved: God shall help her, and that right early.",note:"You are held. You are covered. Rise and shine, beautiful soul."},
+  {ref:"Proverbs 31:25",text:"Strength and honour are her clothing; and she shall rejoice in time to come.",note:"This verse was written for a woman exactly like you. Walk in that truth today."},
+  {ref:"Isaiah 41:10",text:"Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness.",note:"Fear has no power over a heart anchored in Him. Rest in His promise today."},
+  {ref:"Romans 8:28",text:"And we know that all things work together for good to them that love God, to them who are the called according to his purpose.",note:"Even the hard chapters have a purpose. Trust the Author of your story."},
+  {ref:"Psalm 139:14",text:"I will praise thee; for I am fearfully and wonderfully made: marvellous are thy works; and that my soul knoweth right well.",note:"You were not an accident. You were crafted with intention and extraordinary love."},
+  {ref:"Zephaniah 3:17",text:"The LORD thy God in the midst of thee is mighty; he will save, he will rejoice over thee with joy; he will rest in his love, he will joy over thee with singing.",note:"He sings over you. Right now. In this very moment. Let that sink in. 🌷"},
+  {ref:"John 16:33",text:"These things I have spoken unto you, that in me ye might have peace. In the world ye shall have tribulation: but be of good cheer; I have overcome the world.",note:"Peace is not the absence of trouble — it is the presence of Jesus in the middle of it."},
+  {ref:"Psalm 23:1-3",text:"The LORD is my shepherd; I shall not want. He maketh me to lie down in green pastures: he leadeth me beside the still waters. He restoreth my soul.",note:"Nothing. Not strength, not wisdom, not love. You lack nothing in Him."},
+  {ref:"Matthew 6:33",text:"But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.",note:"Put Him first today, and watch how everything else falls into place."},
+  {ref:"Lamentations 3:22-23",text:"It is of the LORD's mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness.",note:"Every morning is a fresh start. His mercies are waiting for you today."},
+  {ref:"2 Timothy 1:7",text:"For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.",note:"You were not given a spirit of fear. You were given power. Step into it today."},
+  {ref:"Psalm 37:4",text:"Delight thyself also in the LORD: and he shall give thee the desires of thine heart.",note:"Your dreams are safe with Him. Delight in Him, and watch what He does. 🌸"},
+  {ref:"Isaiah 40:31",text:"But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.",note:"Whatever season you are in, He is renewing you. Wait on Him."},
+  {ref:"Proverbs 3:5-6",text:"Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.",note:"Hand the wheel over to Him today. His navigation never fails."},
+  {ref:"Romans 8:38-39",text:"For I am persuaded, that neither death, nor life, nor angels, nor principalities, nor powers, nor things present, nor things to come, nor height, nor depth, nor any other creature, shall be able to separate us from the love of God, which is in Christ Jesus our Lord.",note:"Nothing — absolutely nothing — can cut you off from His love. You are permanently His."},
+  {ref:"Psalm 121:1-2",text:"I will lift up mine eyes unto the hills, from whence cometh my help. My help cometh from the LORD, which made heaven and earth.",note:"The same God who made the mountains knows your name. Your help is on the way."},
+  {ref:"John 14:27",text:"Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid.",note:"His peace passes understanding. Receive it today."},
+  {ref:"2 Chronicles 7:14",text:"If my people, which are called by my name, shall humble themselves, and pray, and seek my face, and turn from their wicked ways; then will I hear from heaven, and will forgive their sin, and will heal their land.",note:"The posture of prayer changes everything. He hears every word you speak to Him."},
+];
+
+// ── BIRTHDAY ─────────────────────────────────────────────────
+var BMSG="Happy Birthday my love...\n\nTo my lady who I love so much \u2014 who saved me from myself, from the world and from the darkness...\n\nYou are the best thing that has ever happened to me. Our time together has been the best 7 months of my life.\n\nWhether I'm there or not, I want you to know that you are smart, beautiful and elegant.\n\nYou are the real picture of a perfect lady, and you should and will achieve all you pursue at any one point in life.\n\nI love you Shayne...\n\nFrom Neithen / Mr Monet \uD83D\uDC50\uD83D\uDC50.......\uD83E\uDEF6\uD83E\uDEF6\uD83E\uDEF6\uD83E\uDEF6\uD83E\uDEF6";
+
+// ── STORAGE ───────────────────────────────────────────────────
+function sg(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function ss(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
+
+// ── CHAPTER COUNTS ────────────────────────────────────────────
+var CHS={Genesis:50,Exodus:40,Leviticus:27,Numbers:36,Deuteronomy:34,Joshua:24,Judges:21,Ruth:4,"1 Samuel":31,"2 Samuel":24,"1 Kings":22,"2 Kings":25,"1 Chronicles":29,"2 Chronicles":36,Ezra:10,Nehemiah:13,Esther:10,Job:42,Psalms:150,Proverbs:31,Ecclesiastes:12,"Song of Solomon":8,Isaiah:66,Jeremiah:52,Lamentations:5,Ezekiel:48,Daniel:12,Hosea:14,Joel:3,Amos:9,Obadiah:1,Jonah:4,Micah:7,Nahum:3,Habakkuk:3,Zephaniah:3,Haggai:2,Zechariah:14,Malachi:4,Matthew:28,Mark:16,Luke:24,John:21,Acts:28,Romans:16,"1 Corinthians":16,"2 Corinthians":13,Galatians:6,Ephesians:6,Philippians:4,Colossians:4,"1 Thessalonians":5,"2 Thessalonians":3,"1 Timothy":6,"2 Timothy":4,Titus:3,Philemon:1,Hebrews:13,James:5,"1 Peter":5,"2 Peter":3,"1 John":5,"2 John":1,"3 John":1,Jude:1,Revelation:22};
+
+// ── STATE ─────────────────────────────────────────────────────
+var curBook='', curCh=1, busy=false;
+
+// ── NAVIGATION ────────────────────────────────────────────────
+function go(n){
+  for(var i=0;i<3;i++){
+    document.getElementById('p'+i).classList.remove('on');
+    document.getElementById('t'+i).classList.remove('on');
+    document.getElementById('b'+i).classList.remove('on');
+  }
+  document.getElementById('p'+n).classList.add('on');
+  document.getElementById('t'+n).classList.add('on');
+  document.getElementById('b'+n).classList.add('on');
+  document.getElementById('p'+n).scrollTop=0;
+}
+
+// ── DATE STRING ───────────────────────────────────────────────
+function setDate(){
+  var d=new Date();
+  var days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var mths=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var el=document.getElementById('dt');
+  if(el) el.textContent=days[d.getDay()]+', '+d.getDate()+' '+mths[d.getMonth()]+' '+d.getFullYear();
+}
+
+// ── DAILY VERSE ───────────────────────────────────────────────
+function setDailyVerse(){
+  var d=new Date();
+  var i=(d.getFullYear()*365+d.getMonth()*31+d.getDate())%DV.length;
+  var v=DV[i];
+  var t=document.getElementById('dvtxt');
+  var r=document.getElementById('dvref');
+  var n=document.getElementById('dvnote');
+  if(t) t.textContent=v.text;
+  if(r) r.textContent='\u2014 '+v.ref;
+  if(n) n.textContent=v.note;
+}
+
+// ── BIRTHDAY ─────────────────────────────────────────────────
+function isBday(){var d=new Date();return d.getMonth()===2&&d.getDate()===31}
+
+function getCD(){
+  var n=new Date();
+  var bd=new Date(n.getFullYear(),2,31,0,0,0);
+  if(n>=bd) bd.setFullYear(bd.getFullYear()+1);
+  var diff=bd-n;
+  return{
+    d:Math.floor(diff/86400000),
+    h:Math.floor(diff%86400000/3600000),
+    m:Math.floor(diff%3600000/60000),
+    s:Math.floor(diff%60000/1000)
+  };
+}
+
+function initBday(){
+  if(isBday()){
+    var bc=document.getElementById('bc');
+    bc.className='bcard bunlocked';
+    document.getElementById('beye').textContent='\uD83C\uDF82 Happy Birthday Shayne! \uD83C\uDF82';
+    document.getElementById('bttl').textContent='A message just for you \uD83D\uDC8C';
+    document.getElementById('cdr').style.display='none';
+    document.getElementById('bsub').style.display='none';
+    document.getElementById('bmsg').textContent=BMSG;
+    confetti();
+  } else {
+    tickCD();
+  }
+}
+
+function tickCD(){
+  if(isBday()) return;
+  var c=getCD();
+  var dd=document.getElementById('cdd');
+  var dh=document.getElementById('cdh');
+  var dm=document.getElementById('cdm');
+  var ds=document.getElementById('cds');
+  if(dd){dd.textContent=c.d;dh.textContent=c.h;dm.textContent=c.m;ds.textContent=c.s;}
+  setTimeout(tickCD,1000);
+}
+
+function btap(){
+  if(isBday()) return;
+  var el=document.getElementById('bc');
+  el.style.transform='scale(0.96)';
+  setTimeout(function(){el.style.transform='';},140);
+}
+
+function confetti(){
+  var cols=['#f4a7b9','#e07a95','#c9a96e','#fff','#7a3f58','#fce8ef'];
+  for(var i=0;i<100;i++){
+    (function(i){setTimeout(function(){
+      var el=document.createElement('div');
+      el.className='cp';
+      var sz=6+Math.random()*9;
+      el.style.cssText='left:'+Math.floor(Math.random()*100)+'vw;width:'+sz+'px;height:'+sz+'px;background:'+cols[Math.floor(Math.random()*cols.length)]+';animation-duration:'+(2+Math.random()*3)+'s;animation-delay:'+(Math.random()*1.5)+'s;border-radius:'+(Math.random()>.5?'50%':'3px');
+      document.body.appendChild(el);
+      setTimeout(function(){el.parentNode&&el.parentNode.removeChild(el);},6000);
+    },i*18);})(i);
+  }
+}
+
+// ── STREAK ───────────────────────────────────────────────────
+function todayK(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+
+function runStreak(){
+  var today=todayK();
+  var last=sg('s_last');
+  var cnt=parseInt(sg('s_cnt')||'0');
+  var hist=JSON.parse(sg('s_hist')||'[]');
+  if(last!==today){
+    var yest=new Date();yest.setDate(yest.getDate()-1);
+    var yk=yest.getFullYear()+'-'+(yest.getMonth()+1)+'-'+yest.getDate();
+    cnt=(last===yk)?cnt+1:1;
+    ss('s_last',today);ss('s_cnt',cnt);
+    if(hist.indexOf(today)<0){hist.push(today);if(hist.length>30)hist=hist.slice(-30);ss('s_hist',JSON.stringify(hist));}
+  }
+  return{cnt:cnt,hist:hist};
+}
+
+function smsg(n){
+  if(n===0) return 'Open every day to build your streak \uD83C\uDF31';
+  if(n<3)  return 'Just getting started! Keep going \uD83C\uDF37';
+  if(n<7)  return 'A few days strong \u2014 God sees you \uD83C\uDF38';
+  if(n<14) return 'One week with God! On fire! \uD83D\uDD25';
+  if(n<30) return 'Two weeks! Beautiful consistency \uD83D\uDC95';
+  if(n<60) return 'A whole month! Truly devoted \uD83C\uDF1F';
+  return 'Legend! Walking with God daily \uD83D\uDC51';
+}
+
+function dots(elId,hist,days){
+  var el=document.getElementById(elId);
+  if(!el) return;
+  el.innerHTML='';
+  var today=todayK();
+  for(var i=days-1;i>=0;i--){
+    var d=new Date();d.setDate(d.getDate()-i);
+    var k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+    var div=document.createElement('div');
+    if(k===today){div.className='dot today';div.textContent='\u2713';}
+    else if(hist.indexOf(k)>=0){div.className='dot done';div.textContent='\u2713';}
+    else{div.className='dot miss';div.textContent='\u00b7';}
+    el.appendChild(div);
+  }
+}
+
+var MLS=[{n:3,e:'\uD83C\uDF31',l:'3 Days'},{n:7,e:'\uD83C\uDF38',l:'1 Week'},{n:14,e:'\uD83D\uDC95',l:'2 Weeks'},{n:30,e:'\uD83D\uDD25',l:'1 Month'},{n:60,e:'\u2B50',l:'2 Months'},{n:100,e:'\uD83D\uDC51',l:'100 Days'}];
+
+function badges(cnt){
+  var el=document.getElementById('bw');
+  if(!el) return;
+  el.innerHTML='';
+  for(var i=0;i<MLS.length;i++){
+    var m=MLS[i];
+    var d=document.createElement('div');
+    d.className='badge '+(cnt>=m.n?'on':'off');
+    d.innerHTML='<span class="bico">'+m.e+'</span><span class="blbl">'+m.l+'</span>';
+    el.appendChild(d);
+  }
+}
+
+function initStreak(){
+  var r=runStreak();
+  var el;
+  el=document.getElementById('hsn');if(el)el.textContent=r.cnt;
+  el=document.getElementById('hsm');if(el)el.textContent=smsg(r.cnt);
+  dots('hd',r.hist,14);
+  el=document.getElementById('sbn');if(el)el.textContent=r.cnt;
+  el=document.getElementById('sbm');if(el)el.textContent=smsg(r.cnt);
+  dots('sd',r.hist,30);
+  badges(r.cnt);
+}
+
+// ── BIBLE ────────────────────────────────────────────────────
+function onBook(){
+  curBook=document.getElementById('bksel').value;
+  if(!curBook) return;
+  var total=CHS[curBook]||1;
+  var nav=document.getElementById('chnav');
+  nav.innerHTML='';
+  for(var i=1;i<=total;i++){
+    var btn=document.createElement('button');
+    btn.className='chbtn';
+    btn.textContent=i;
+    btn.dataset.ch=i;
+    (function(ch,b){btn.onclick=function(){loadCh(ch,b);};})(i,btn);
+    nav.appendChild(btn);
+  }
+  loadCh(1,nav.querySelector('.chbtn'));
+}
+
+function loadCh(ch,btn){
+  if(busy) return;
+  curCh=ch;
+  var all=document.querySelectorAll('.chbtn');
+  for(var i=0;i<all.length;i++) all[i].classList.remove('on');
+  if(btn){btn.classList.add('on');btn.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});}
+  var out=document.getElementById('vout');
+  out.innerHTML='<div class="loading"><div class="spin">\uD83C\uDF38</div><p>Loading '+curBook+' '+ch+'…</p></div>';
+  busy=true;
+
+  var slug=curBook.toLowerCase().replace(/ /g,'+');
+  var url='https://bible-api.com/'+slug+'+'+ch+'?translation=kjv';
+
+  fetch(url)
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(function(data){
+      busy=false;
+      if(!data.verses||!data.verses.length){out.innerHTML='<div class="empty">No verses found. 🌸</div>';return;}
+      var html='';
+      for(var i=0;i<data.verses.length;i++){
+        var v=data.verses[i];
+        html+='<div class="vcard"><div class="vtag">'+v.book_name+' '+v.chapter+':'+v.verse+'</div><div class="vt"><div class="vnum">'+v.verse+'</div>'+v.text.trim()+'</div></div>';
+      }
+      out.innerHTML=html;
+    })
+    .catch(function(err){
+      busy=false;
+      out.innerHTML='<div class="errbox"><div style="font-size:1.8rem;margin-bottom:8px">\uD83D\uDCF6</div><strong>Couldn\'t load verses</strong><br/>Please check your internet connection.<br/><button class="rtybtn" onclick="loadCh('+ch+',document.querySelector(\'.chbtn.on\'))">Try Again 🌸</button></div>';
+    });
+}
+
+// ── BOOT — runs immediately, no event listener needed ────────
+setDate();
+setDailyVerse();
+initBday();
+initStreak();
+</script>
+</body>
+</html>
